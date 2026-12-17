@@ -819,3 +819,69 @@
   ["Google Pixel", "Pixel", "Pixel 11 Pro XL", 2026, true, "PX11PXL", 1790000, 98, "Google Tensor G6", 97, "IMG CXT-64", 96, 16, "LPDDR5X", 512, 98, "50 MP + 48 MP Periscopio 5x + 48 MP", 99, 5400, 90, '6.8" LTPO OLED 120Hz', 98, ["camara", "potencia", "bateria", "memoria", "pantalla"]],
   ["Google Pixel", "Pixel Fold", "Pixel 11 Pro Fold", 2026, false, "PX11PF", 2540000, 96, "Google Tensor G6", 96, "IMG CXT-64", 95, 16, "LPDDR5X", 512, 98, "50 MP + 12 MP 5x + 12 MP", 96, 5200, 88, '8.0" Fold LTPO OLED 120Hz', 98, ["camara", "potencia", "bateria", "memoria", "pantalla"]]
 ];
+// ================= CONVERSIÓN DE RAW_PHONES A PHONES =================
+  const PHONES = (typeof RAW_PHONES !== "undefined" ? RAW_PHONES : []).map((item, index) => {
+    const [
+      brand,
+      line,
+      model,
+      year,
+      featured,
+      code,
+      price,
+      cpuScore,
+      cpu,
+      gpuScore,
+      gpu,
+      ram,
+      ramType,
+      storage,
+      memScore,
+      camera,
+      camScore,
+      battery,
+      batScore,
+      display,
+      dispScore,
+      tags
+    ] = item;
+
+    return {
+      id: code || `phone-${index + 1}`,
+      brand,
+      line,
+      model,
+      name: `${brand} ${model}`.trim(),
+      year,
+      featured: Boolean(featured),
+      code,
+      price,
+      cpu,
+      cpuScore,
+      gpu,
+      gpuScore,
+      ram,
+      ramType,
+      storage,
+      memScore,
+      camera,
+      camScore,
+      battery,
+      batScore,
+      display,
+      dispScore,
+      tags: Array.isArray(tags) ? tags : []
+    };
+  });
+
+  // ================= ARRANQUE SEGURO SI FALTABA DEFINICIÓN GLOBAL =================
+  window.RAW_PHONES = typeof RAW_PHONES !== "undefined" ? RAW_PHONES : [];
+  window.PHONES = PHONES;
+
+  if (typeof window.initHome === "function") {
+    window.initHome();
+  }
+
+  if (typeof window.drawCompare === "function") {
+    window.drawCompare();
+  }
