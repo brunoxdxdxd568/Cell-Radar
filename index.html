@@ -1295,3 +1295,1061 @@ initComparator();
 </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cell Radar</title>
+<style>
+:root {
+  --bg: #F6F6F8;
+  --white: #FFFFFF;
+  --ink: #15161A;
+  --muted: #6A6E78;
+  --line: #DCDFE6;
+  --red: #D81E2B;
+  --red-soft: #FDECEF;
+  --green: #168A4B;
+  --green-soft: #E6F6EC;
+  --yellow: #9A6700;
+  --yellow-soft: #FFF5D6;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* BARRA SUPERIOR */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 68px;
+  padding: 0 4%;
+  background: var(--white);
+  border-bottom: 1.5px solid var(--ink);
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+}
+
+.brand {
+  grid-column: 2;
+  text-align: center;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+}
+
+.brand .cell {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.brand .radar {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  font-style: normal;
+  font-weight: 900;
+  color: var(--red);
+  letter-spacing: -0.6px;
+}
+
+.home-icon-btn {
+  grid-column: 3;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1.5px solid var(--red);
+  background: var(--white);
+  color: var(--red);
+  font-size: 22px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.home-icon-btn:hover {
+  background: var(--red);
+  color: var(--white);
+}
+
+main {
+  max-width: 1220px;
+  margin: 24px auto 60px;
+  padding: 0 20px;
+}
+
+.view { display: none; }
+.view.active { display: block; }
+
+/* LAYOUT PRINCIPAL DEL BOCETO */
+.sketch-home {
+  display: grid;
+  grid-template-columns: 265px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.left-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* BUSCADOR */
+.search-wrap { position: relative; }
+
+.search-pill {
+  background: var(--white);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 4px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-pill input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 9px 2px;
+  color: var(--ink);
+}
+
+.search-pill input::placeholder {
+  color: var(--ink);
+  letter-spacing: 0.8px;
+}
+
+.search-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: var(--white);
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  max-height: 340px;
+  overflow-y: auto;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+  z-index: 30;
+}
+
+.search-dropdown.open { display: block; }
+
+.sug-row {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.sug-row:last-child { border-bottom: none; }
+.sug-row:hover { background: var(--red-soft); }
+
+/* BOTÓN ENCUENTRA EL CELULAR QUE NECESITAS */
+.need-phone-btn {
+  width: 100%;
+  background: var(--white);
+  border: 2px solid var(--red);
+  border-radius: 26px;
+  padding: 16px 14px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.need-phone-btn:hover {
+  background: var(--red);
+  color: var(--white);
+}
+
+/* LISTA DE 8 MARCAS */
+.brand-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 6px;
+}
+
+.brand-link {
+  border: none;
+  background: transparent;
+  color: var(--red);
+  font-size: 17px;
+  font-weight: 700;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.brand-link:hover {
+  background: var(--red-soft);
+  padding-left: 12px;
+}
+
+/* COLUMNA DERECHA */
+.home-title {
+  margin: 0 0 14px;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+
+.four-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.mini-phone-card {
+  background: var(--white);
+  border: 2px solid var(--red);
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  min-height: 235px;
+  transition: transform 0.15s ease;
+}
+
+.mini-phone-card:hover {
+  transform: translateY(-3px);
+}
+
+.mini-phone-top {
+  flex: 1;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.mini-phone-top img {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+}
+
+.mini-phone-code {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.mini-phone-name {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.mini-phone-bottom {
+  border-top: 1.5px solid var(--red);
+  padding: 9px 12px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  background: #FFFDFD;
+}
+
+.mini-phone-bottom strong {
+  color: var(--green);
+  font-size: 15px;
+}
+
+/* ZONA INFERIOR: COMPARADOR + 3 PÍLDORAS */
+.lower-split {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.compare-big-box {
+  background: var(--white);
+  border: 2.5px solid var(--red);
+  border-radius: 28px;
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  min-height: 195px;
+  transition: all 0.15s ease;
+}
+
+.compare-big-box:hover {
+  background: var(--red);
+  color: var(--white);
+}
+
+.compare-big-box h2 {
+  margin: 0 0 6px;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.compare-big-box p {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.right-pills {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pill-action {
+  flex: 1;
+  background: var(--white);
+  border: 2px solid var(--red);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 14px 22px;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pill-action:hover {
+  background: var(--red);
+  color: var(--white);
+}
+
+/* SUBPANTALLAS */
+.back-btn {
+  border: 1.5px solid var(--ink);
+  background: var(--white);
+  color: var(--ink);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  margin-bottom: 16px;
+}
+
+.back-btn:hover { background: #ECEEF2; }
+
+.sub-title {
+  margin: 0 0 14px;
+  font-size: 26px;
+  font-weight: 900;
+}
+
+/* 6 CUADRADITOS DE FILTRO */
+.six-boxes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.filter-square {
+  background: var(--white);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.filter-square:hover { border-color: var(--ink); }
+.filter-square.active {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--white);
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rank-item {
+  background: var(--white);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 18px;
+  display: grid;
+  grid-template-columns: 40px 52px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.rank-item:hover { border-color: var(--red); }
+
+.rank-pos {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--bg);
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+}
+
+.rank-pos.top3 {
+  background: var(--red);
+  color: var(--white);
+}
+
+/* COMPARADOR LADO A LADO */
+.cmp-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.cmp-box {
+  background: var(--white);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+}
+
+.cmp-box img {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  margin-bottom: 10px;
+}
+
+.cmp-box select {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--ink);
+  font-weight: 700;
+}
+
+.cmp-table {
+  background: var(--white);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.cmp-row {
+  display: grid;
+  grid-template-columns: 1fr 130px 1fr;
+  border-bottom: 1px solid var(--line);
+}
+
+.cmp-row:last-child { border-bottom: none; }
+
+.cmp-metric {
+  background: #F2F3F6;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 12px 8px;
+}
+
+.cmp-val {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.cmp-val.l { text-align: right; align-items: flex-end; }
+.cmp-val.r { text-align: left; align-items: flex-start; }
+.cmp-val small { font-size: 11px; opacity: 0.85; }
+.cmp-val.win { background: var(--green-soft); color: var(--green); }
+.cmp-val.lose { background: var(--red-soft); color: var(--red); }
+.cmp-val.tie { background: var(--yellow-soft); color: var(--yellow); }
+
+.cmp-verdict {
+  margin-top: 18px;
+  background: var(--ink);
+  color: var(--white);
+  padding: 18px 22px;
+  border-radius: 14px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+/* DETALLE MERCADO LIBRE */
+.ml-card {
+  background: var(--white);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+}
+
+.ml-card img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+
+.intl-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--red);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 900;
+  padding: 4px 8px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+
+.ml-now { font-size: 22px; font-weight: 900; }
+.ml-old { font-size: 13px; color: var(--muted); text-decoration: line-through; }
+.ml-off { display: inline-block; background: var(--green-soft); color: var(--green); font-size: 11px; font-weight: 800; padding: 3px 7px; border-radius: 5px; margin-top: 4px; }
+
+.ml-link {
+  display: inline-block;
+  margin-top: 8px;
+  background: var(--ink);
+  color: var(--white);
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.ml-link:hover { background: var(--red); }
+
+@media (max-width: 900px) {
+  .sketch-home,
+  .lower-split,
+  .cmp-top {
+    grid-template-columns: 1fr;
+  }
+  .four-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .six-boxes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ml-card {
+    grid-template-columns: 64px 1fr;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand" id="logoHome">
+    <span class="cell">Cell</span> <span class="radar">Radar</span>
+  </div>
+  <button class="home-icon-btn" id="btnHome" title="Inicio">&#8962;</button>
+</header>
+
+<main>
+  <!-- INICIO -->
+  <section id="view-home" class="view active">
+    <div class="sketch-home">
+      <aside class="left-rail">
+        <div class="search-wrap" id="searchBoxWrap">
+          <div class="search-pill">
+            <input id="liveSearch" type="text" placeholder="BUSCAR" autocomplete="off">
+            <span>&#128269;</span>
+          </div>
+          <div class="search-dropdown" id="searchDropdown"></div>
+        </div>
+
+        <button class="need-phone-btn" id="btnNeedPhone">
+          encuentra<br>el celular<br>que necesitas
+        </button>
+
+        <div class="brand-stack" id="brandStack"></div>
+      </aside>
+
+      <div>
+        <h1 class="home-title">Mejores celulares</h1>
+        <div class="four-cards" id="fourFeatured"></div>
+
+        <div class="lower-split">
+          <div class="compare-big-box" id="btnOpenCompare">
+            <h2>comparador<br>de<br>celulares</h2>
+            <p>Enfrentá dos equipos característica por característica</p>
+          </div>
+
+          <div class="right-pills">
+            <button class="pill-action" data-rank="overall">mejores celulares</button>
+            <button class="pill-action" data-rank="camera">mejores camaras</button>
+            <button class="pill-action" data-rank="gaming">mejores procesadores</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENCUENTRA EL CELULAR QUE NECESITAS -->
+  <section id="view-finder" class="view">
+    <button class="back-btn" data-home>&#8592; Volver</button>
+    <h2 class="sub-title">Encuentra el celular que necesitas</h2>
+    <div class="six-boxes" id="sixBoxes"></div>
+    <div class="cards-grid" id="finderGrid"></div>
+  </section>
+
+  <!-- MARCA -->
+  <section id="view-brand" class="view">
+    <button class="back-btn" data-home>&#8592; Volver</button>
+    <h2 class="sub-title" id="brandHeading">Marca</h2>
+    <div class="cards-grid" id="brandGrid"></div>
+  </section>
+
+  <!-- TOP -->
+  <section id="view-ranking" class="view">
+    <button class="back-btn" data-home>&#8592; Volver</button>
+    <h2 class="sub-title" id="rankHeading">Ranking</h2>
+    <div class="list-stack" id="rankList"></div>
+  </section>
+
+  <!-- COMPARADOR -->
+  <section id="view-compare" class="view">
+    <button class="back-btn" data-home>&#8592; Volver</button>
+    <h2 class="sub-title">Comparador de celulares</h2>
+    <div class="cmp-top">
+      <div class="cmp-box">
+        <img id="imgA" alt="">
+        <select id="selA"></select>
+      </div>
+      <div style="font-size:24px;font-weight:900;color:var(--red);text-align:center;">VS</div>
+      <div class="cmp-box">
+        <img id="imgB" alt="">
+        <select id="selB"></select>
+      </div>
+    </div>
+    <div class="cmp-table" id="cmpTable"></div>
+    <div class="cmp-verdict" id="cmpVerdict"></div>
+  </section>
+
+  <!-- DETALLE MERCADO LIBRE -->
+  <section id="view-detail" class="view">
+    <button class="back-btn" data-home>&#8592; Volver</button>
+    <div id="detailBanner" style="background:var(--white);border:1.5px solid var(--line);border-radius:16px;padding:18px;display:flex;gap:18px;align-items:center;margin-bottom:18px;flex-wrap:wrap;"></div>
+    <div class="list-stack" id="mlResults"></div>
+  </section>
+</main>
+
+<script>
+const BRANDS = [
+  "huawei",
+  "Xiaomi",
+  "iPhone",
+  "samsung",
+  "vivo",
+  "Nothing phone",
+  "motorola",
+  "Google Pixel"
+];
+
+const PHONES = [
+  {
+    id: "s26u", code: "S26U", name: "Samsung Galaxy S26 Ultra", brand: "samsung", featured: true,
+    img: "https://placehold.co/160x160/F6F6F8/15161A?text=S26U", priceARS: 2399000,
+    cpu: "Snapdragon 8 Elite Gen 5", cpuScore: 99, ram: 16, ramType: "LPDDR5X",
+    storage: 512, camera: "200 MP + 50 MP + 50 MP", camScore: 98, battery: 5200,
+    screen: "6.9\" LTPO AMOLED 120Hz", screenScore: 98, overallScore: 98,
+    tags: ["camara", "potencia", "bateria", "memoria", "pantalla"]
+  },
+  {
+    id: "x18u", code: "X18U", name: "Xiaomi 18 Ultra", brand: "Xiaomi", featured: true,
+    img: "https://placehold.co/160x160/F6F6F8/15161A?text=X18U", priceARS: 1990000,
+    cpu: "Snapdragon 8 Elite Gen 5", cpuScore: 99, ram: 16, ramType: "LPDDR5X",
+    storage: 512, camera: "50 MP Leica 1\" + 200 MP", camScore: 99, battery: 5600,
+    screen: "6.73\" LTPO AMOLED 120Hz", screenScore: 96, overallScore: 97,
+    tags: ["camara", "potencia", "bateria", "memoria", "pantalla"]
+  },
+  {
+    id: "i18pm", code: "i18PM", name: "iPhone 18 Pro Max", brand: "iPhone", featured: true,
+    img: "https://placehold.co/160x160/F6F6F8/15161A?text=i18PM", priceARS: 2650000,
+    cpu: "Apple A20 Pro", cpuScore: 99, ram: 12, ramType: "LPDDR5X",
+    storage: 512, camera: "48 MP Triple ProRAW", camScore: 98, battery: 4950,
+    screen: "6.9\" LTPO OLED 120Hz", screenScore: 97, overallScore: 98,
+    tags: ["camara", "potencia", "memoria", "pantalla"]
+  },
+  {
+    id: "v300u", code: "V300U", name: "vivo X300 Ultra", brand: "vivo", featured: true,
+    img: "https://placehold.co/160x160/F6F6F8/15161A?text=V300U", priceARS: 1850000,
+    cpu: "Dimensity 9500", cpuScore: 96, ram: 16, ramType: "LPDDR5X",
+    storage: 512, camera: "50 MP ZEISS + 200 MP", camScore: 99, battery: 5700,
+    screen: "6.78\" LTPO AMOLED 120Hz", screenScore: 96, overallScore: 97,
+    tags: ["camara", "potencia", "bateria", "memoria", "pantalla"]
+  },
+  {
+    id: "pura70u", code: "P70U", name: "Huawei Pura 70 Ultra", brand: "huawei", featured: false,
+    img: "https://placehold.co/160x160/F6F6F8/15161A?text=P70U", priceARS: 1690000,
+    cpu: "Kirin 9010", cpuScore: 80, ram: 16, ramType: "LPDDR5X",
+    storage: 512, camera: "50 MP Retráctil + 50 MP", camScore: 97, battery: 5200,
+    screen: "6.8\" LTPO OLED 120Hz", screenScore: 93, overallScore: 90,
+    tags: ["camara", "bateria", "memoria", "pantalla"]
+  },
+  {
+    id: "np3", code: "NP3", name: "Nothing Phone (3)", brand: "Nothing phone", featured: false,
+    img: "https://placehold.co/160x160/F6F6F8/15161A?text=NP3", priceARS: 980000,
+    cpu: "Snapdragon 8s Gen 3", cpuScore: 86, ram: 12, ramType: "LPDDR5X",
+    storage: 256, camera: "50 MP + 50 MP", camScore: 84, battery: 5000,
+    screen: "6.7\" OLED 120Hz", screenScore: 89, overallScore: 87,
+    tags: ["potencia", "bateria", "barato"]
+  },
+  {
+    id: "edge50u", code: "E50U", name: "Motorola Edge 50 Ultra", brand: "motorola", featured: false,
+    img: "https://placehold.co/160x160/F6F6F8/15161A?text=Edge50U", priceARS: 1120000,
+    cpu: "Snapdragon 8s Gen 3", cpuScore: 86, ram: 12, ramType: "LPDDR5X",
+    storage: 512, camera: "50 MP + 64 MP Telefoto", camScore: 89, battery: 4500,
+    screen: "6.7\" pOLED 144Hz", screenScore: 91, overallScore: 88,
+    tags: ["camara", "potencia", "memoria", "pantalla"]
+  },
+  {
+    id: "px10p", code: "PX10P", name: "Google Pixel 10 Pro", brand: "Google Pixel", featured: false,
+    img: "https://placehold.co/160x160/F6F6F8/15161A?text=Pixel10P", priceARS: 1580000,
+    cpu: "Google Tensor G5", cpuScore: 86, ram: 16, ramType: "LPDDR5X",
+    storage: 256, camera: "50 MP + 48 MP + 48 MP", camScore: 97, battery: 4900,
+    screen: "6.3\" LTPO OLED 120Hz", screenScore: 94, overallScore: 92,
+    tags: ["camara", "memoria", "pantalla"]
+  },
+  {
+    id: "rn14p", code: "RN14P", name: "Xiaomi Redmi Note 14 Pro", brand: "Xiaomi", featured: false,
+    img: "https://placehold.co/160x160/F6F6F8/15161A?text=Note14P", priceARS: 520000,
+    cpu: "Dimensity 7300 Ultra", cpuScore: 71, ram: 8, ramType: "LPDDR4X",
+    storage: 256, camera: "200 MP + 8 MP", camScore: 81, battery: 5500,
+    screen: "6.67\" AMOLED 120Hz", screenScore: 86, overallScore: 80,
+    tags: ["barato", "bateria", "camara"]
+  },
+  {
+    id: "mg85", code: "MG85", name: "Motorola Moto G85 5G", brand: "motorola", featured: false,
+    img: "https://placehold.co/160x160/F6F6F8/15161A?text=G85", priceARS: 430000,
+    cpu: "Snapdragon 6s Gen 3", cpuScore: 63, ram: 8, ramType: "LPDDR4X",
+    storage: 256, camera: "50 MP OIS", camScore: 74, battery: 5000,
+    screen: "6.67\" pOLED 120Hz", screenScore: 82, overallScore: 74,
+    tags: ["barato", "bateria"]
+  }
+];
+
+const SIX_FILTERS = [
+  { id: "camara", label: "Cámara" },
+  { id: "potencia", label: "Potencia" },
+  { id: "bateria", label: "Batería" },
+  { id: "memoria", label: "Memoria" },
+  { id: "barato", label: "Barato" },
+  { id: "pantalla", label: "Pantalla" }
+];
+
+const selectedFilters = new Set();
+
+function money(v) {
+  return new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(v);
+}
+
+function go(viewId) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById(viewId).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderPhoneCard(p) {
+  const el = document.createElement("div");
+  el.className = "mini-phone-card";
+  el.innerHTML = `
+    <div class="mini-phone-top">
+      <img src="${p.img}" alt="${p.name}">
+      <div class="mini-phone-code">${p.code}</div>
+      <div class="mini-phone-name">${p.name}</div>
+    </div>
+    <div class="mini-phone-bottom">Desde $ <strong>${money(p.priceARS)}</strong></div>
+  `;
+  el.addEventListener("click", () => openDetail(p));
+  return el;
+}
+
+function initHome() {
+  const stack = document.getElementById("brandStack");
+  stack.innerHTML = "";
+  BRANDS.forEach(b => {
+    const btn = document.createElement("button");
+    btn.className = "brand-link";
+    btn.textContent = b;
+    btn.addEventListener("click", () => openBrand(b));
+    stack.appendChild(btn);
+  });
+
+  const four = document.getElementById("fourFeatured");
+  four.innerHTML = "";
+  PHONES.filter(p => p.featured).slice(0, 4).forEach(p => four.appendChild(renderPhoneCard(p)));
+}
+
+/* BUSCADOR EN VIVO */
+const liveSearch = document.getElementById("liveSearch");
+const searchDropdown = document.getElementById("searchDropdown");
+
+liveSearch.addEventListener("input", () => {
+  const q = liveSearch.value.trim().toLowerCase();
+  if (!q) {
+    searchDropdown.classList.remove("open");
+    return;
+  }
+  const list = PHONES.filter(p => p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q));
+  searchDropdown.innerHTML = list.length
+    ? list.slice(0, 7).map(p => `<div class="sug-row" data-id="${p.id}"><strong>${p.name}</strong><span>${money(p.priceARS)}</span></div>`).join("")
+    : `<div class="sug-row"><span>Sin coincidencias</span></div>`;
+  searchDropdown.querySelectorAll("[data-id]").forEach(row => {
+    row.addEventListener("click", () => {
+      const found = PHONES.find(x => x.id === row.dataset.id);
+      searchDropdown.classList.remove("open");
+      liveSearch.value = "";
+      if (found) openDetail(found);
+    });
+  });
+  searchDropdown.classList.add("open");
+});
+
+document.addEventListener("click", e => {
+  if (!document.getElementById("searchBoxWrap").contains(e.target)) {
+    searchDropdown.classList.remove("open");
+  }
+});
+
+/* ENCUENTRA EL CELULAR QUE NECESITAS */
+function renderFinder() {
+  const boxes = document.getElementById("sixBoxes");
+  boxes.innerHTML = "";
+  SIX_FILTERS.forEach(f => {
+    const b = document.createElement("div");
+    b.className = "filter-square" + (selectedFilters.has(f.id) ? " active" : "");
+    b.textContent = f.label;
+    b.addEventListener("click", () => {
+      if (selectedFilters.has(f.id)) selectedFilters.delete(f.id);
+      else selectedFilters.add(f.id);
+      renderFinder();
+    });
+    boxes.appendChild(b);
+  });
+
+  const grid = document.getElementById("finderGrid");
+  grid.innerHTML = "";
+  let res = PHONES.filter(p => [...selectedFilters].every(tag => p.tags.includes(tag)));
+  if (selectedFilters.has("barato")) res.sort((a, b) => a.priceARS - b.priceARS);
+  else res.sort((a, b) => b.overallScore - a.overallScore);
+
+  if (!res.length) {
+    grid.innerHTML = `<p style="color:var(--muted);">No hay modelos con esa combinación. Probá desmarcar algún cuadrito.</p>`;
+    return;
+  }
+  res.forEach(p => grid.appendChild(renderPhoneCard(p)));
+}
+
+function openBrand(brand) {
+  document.getElementById("brandHeading").textContent = brand;
+  const grid = document.getElementById("brandGrid");
+  grid.innerHTML = "";
+  const list = PHONES.filter(p => p.brand.toLowerCase() === brand.toLowerCase());
+  if (!list.length) {
+    grid.innerHTML = `<p style="color:var(--muted);">Todavía no cargamos modelos de ${brand}.</p>`;
+  } else {
+    list.forEach(p => grid.appendChild(renderPhoneCard(p)));
+  }
+  go("view-brand");
+}
+
+function openRanking(type) {
+  const titles = { overall: "Mejores celulares", camera: "Mejores cámaras", gaming: "Mejores procesadores" };
+  const key = { overall: "overallScore", camera: "camScore", gaming: "cpuScore" }[type];
+  document.getElementById("rankHeading").textContent = titles[type];
+
+  const sorted = [...PHONES].sort((a, b) => b[key] - a[key]);
+  const list = document.getElementById("rankList");
+  list.innerHTML = "";
+  sorted.forEach((p, idx) => {
+    const item = document.createElement("div");
+    item.className = "rank-item";
+    item.innerHTML = `
+      <div class="rank-pos ${idx < 3 ? "top3" : ""}">${idx + 1}</div>
+      <img src="${p.img}" alt="">
+      <div>
+        <div style="font-weight:900;">${p.name}</div>
+        <div style="font-size:12px;color:var(--muted);">${p.cpu} · ${p.camera}</div>
+      </div>
+      <div style="text-align:right;font-weight:800;color:var(--green);">Desde ${money(p.priceARS)}</div>
+    `;
+    item.addEventListener("click", () => openDetail(p));
+    list.appendChild(item);
+  });
+  go("view-ranking");
+}
+
+/* COMPARADOR */
+const selA = document.getElementById("selA");
+const selB = document.getElementById("selB");
+
+function initCompare() {
+  PHONES.forEach(p => {
+    selA.add(new Option(p.name, p.id));
+    selB.add(new Option(p.name, p.id));
+  });
+  selA.value = PHONES[0].id;
+  selB.value = PHONES[1].id;
+  selA.addEventListener("change", drawCompare);
+  selB.addEventListener("change", drawCompare);
+}
+
+function drawCompare() {
+  const a = PHONES.find(p => p.id === selA.value);
+  const b = PHONES.find(p => p.id === selB.value);
+  if (!a || !b) return;
+  document.getElementById("imgA").src = a.img;
+  document.getElementById("imgB").src = b.img;
+
+  const rows = [
+    { m: "Procesador", a: a.cpu, b: b.cpu, sa: a.cpuScore, sb: b.cpuScore },
+    { m: "RAM", a: `${a.ram} GB`, subA: a.ramType, b: `${b.ram} GB`, subB: b.ramType, sa: a.ram, sb: b.ram },
+    { m: "Almacenamiento", a: `${a.storage} GB`, b: `${b.storage} GB`, sa: a.storage, sb: b.storage },
+    { m: "Cámara", a: a.camera, b: b.camera, sa: a.camScore, sb: b.camScore },
+    { m: "Batería", a: `${a.battery} mAh`, b: `${b.battery} mAh`, sa: a.battery, sb: b.battery },
+    { m: "Pantalla", a: a.screen, b: b.screen, sa: a.screenScore, sb: b.screenScore }
+  ];
+
+  let wA = 0, wB = 0;
+  document.getElementById("cmpTable").innerHTML = rows.map(r => {
+    let ca = "tie", cb = "tie";
+    if (r.sa > r.sb) { ca = "win"; cb = "lose"; wA++; }
+    else if (r.sb > r.sa) { ca = "lose"; cb = "win"; wB++; }
+    return `
+      <div class="cmp-row">
+        <div class="cmp-val l ${ca}">${r.a}${r.subA ? `<small>${r.subA}</small>` : ""}</div>
+        <div class="cmp-metric">${r.m}</div>
+        <div class="cmp-val r ${cb}">${r.b}${r.subB ? `<small>${r.subB}</small>` : ""}</div>
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("cmpVerdict").textContent =
+    wA > wB ? `Mejor celular: ${a.name}` : wB > wA ? `Mejor celular: ${b.name}` : `Empate entre ${a.name} y ${b.name}`;
+}
+
+/* DETALLE MERCADO LIBRE */
+async function openDetail(phone) {
+  document.getElementById("detailBanner").innerHTML = `
+    <img src="${phone.img}" alt="" style="width:96px;height:96px;object-fit:contain;">
+    <div>
+      <h2 style="margin:0 0 6px;">${phone.name}</h2>
+      <div style="font-size:13px;color:var(--muted);">${phone.cpu} · ${phone.ram}GB ${phone.ramType} · ${phone.storage}GB · ${phone.battery} mAh</div>
+    </div>
+  `;
+  const box = document.getElementById("mlResults");
+  box.innerHTML = `<p style="color:var(--muted);">Buscando publicaciones en Mercado Libre Argentina...</p>`;
+  go("view-detail");
+
+  const mlUrl = `https://listado.mercadolibre.com.ar/${encodeURIComponent(phone.name)}`;
+
+  try {
+    const r = await fetch(`https://api.mercadolibre.com/sites/MLA/search?q=${encodeURIComponent(phone.name)}&limit=10&sort=price_asc`);
+    if (!r.ok) throw new Error();
+    const data = await r.json();
+    const items = (data.results || []).filter(i => i.price).sort((x, y) => x.price - y.price);
+    if (!items.length) throw new Error();
+
+    box.innerHTML = items.map(it => {
+      const intl = it.shipping?.logistic_type === "cross_border" || (it.tags || []).includes("international_shipping");
+      const oldP = it.original_price && it.original_price > it.price ? it.original_price : null;
+      const off = oldP ? Math.round((1 - it.price / oldP) * 100) : 0;
+      return `
+        <div class="ml-card">
+          <img src="${it.thumbnail || phone.img}" alt="">
+          <div>
+            ${intl ? `<div class="intl-tag">✈️ INTERNACIONAL</div>` : ""}
+            <div style="font-weight:700;font-size:14px;">${it.title}</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="ml-now">${money(it.price)}</div>
+            ${oldP ? `<div class="ml-old">${money(oldP)}</div><div class="ml-off">-${off}%</div>` : ""}
+            <div><a class="ml-link" href="${it.permalink}" target="_blank" rel="noopener">Ver en Mercado Libre ↗</a></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  } catch {
+    box.innerHTML = `
+      <div class="ml-card">
+        <img src="${phone.img}" alt="">
+        <div>
+          <div style="font-weight:800;">Referencia en Mercado Libre Argentina</div>
+          <div style="font-size:12px;color:var(--muted);">Abrí el enlace para ver las publicaciones activas ordenadas por precio.</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="ml-now">${money(phone.priceARS)}</div>
+          <div><a class="ml-link" href="${mlUrl}" target="_blank" rel="noopener">Ver en Mercado Libre ↗</a></div>
+        </div>
+      </div>
+    `;
+  }
+}
+
+document.getElementById("logoHome").addEventListener("click", () => go("view-home"));
+document.getElementById("btnHome").addEventListener("click", () => go("view-home"));
+document.querySelectorAll("[data-home]").forEach(b => b.addEventListener("click", () => go("view-home")));
+document.getElementById("btnNeedPhone").addEventListener("click", () => { renderFinder(); go("view-finder"); });
+document.getElementById("btnOpenCompare").addEventListener("click", () => { drawCompare(); go("view-compare"); });
+document.querySelectorAll("[data-rank]").forEach(b => b.addEventListener("click", () => openRanking(b.dataset.rank)));
+
+initHome();
+initCompare();
+</script>
+</body>
+</html>
