@@ -721,8 +721,58 @@ main {
   </section>
 </main>
 
-<script src="phones.js"></script>
+<script src="phone.js"></script>
 <script>
+const FALLBACK_SVG =
+  "data:image/svg+xml;charset=UTF-8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+      <rect x="44" y="14" width="72" height="132" rx="14" fill="#F4F5F8" stroke="#121317" stroke-width="5"/>
+      <rect x="52" y="28" width="56" height="96" rx="6" fill="#FFFFFF" stroke="#DCDFE6" stroke-width="2"/>
+      <circle cx="80" cy="134" r="4" fill="#D81E2B"/>
+    </svg>`
+  );
+
+function normalizePhone(p, index) {
+  const cpuScore = Number(p.cpuScore ?? p.overallScore ?? 0);
+  const gpuScore = Number(p.gpuScore ?? cpuScore);
+  return {
+    ...p,
+    id: p.id || p.code || `phone-${index + 1}`,
+    name: p.name || `${p.brand || ""} ${p.model || ""}`.trim(),
+    brand: p.brand || "Otros",
+    subbrand: p.subbrand || p.line || "",
+    code: p.code || `C${index + 1}`,
+    year: Number(p.year ?? 2025),
+    featured: Boolean(p.featured),
+    priceARS: Number(p.priceARS ?? p.price ?? 0),
+    currentPerf: Number(p.currentPerf ?? p.overallScore ?? 0),
+    cpu: p.cpu || "-",
+    cpuScore,
+    gpu: p.gpu || "-",
+    gpuScore,
+    ram: Number(p.ram ?? 0),
+    ramType: p.ramType || "",
+    storage: Number(p.storage ?? 0),
+    camera: p.camera || "-",
+    camScore: Number(p.camScore ?? 0),
+    battery: Number(p.battery ?? 0),
+    screen: p.screen || p.display || "-",
+    screenScore: Number(p.screenScore ?? p.dispScore ?? 0),
+    gamingScore: Number(p.gamingScore ?? Math.round((cpuScore + gpuScore) / 2)),
+    tags: Array.isArray(p.tags) ? p.tags : [],
+    img: p.img || FALLBACK_SVG,
+    fallbackImg: p.fallbackImg || FALLBACK_SVG
+  };
+}
+
+const RAW_LIST =
+  typeof window.PHONES !== "undefined" && Array.isArray(window.PHONES)
+    ? window.PHONES
+    : [];
+
+const PHONES_LIST = RAW_LIST.map(normalizePhone);
+
 const BRANDS = [
   "Huawei",
   "Xiaomi",
@@ -777,7 +827,7 @@ function renderPhoneCard(p) {
       <div class="mini-phone-name">${p.name} (${p.year})</div>
       <span class="perf-pill">Rendimiento actual: ${p.currentPerf}/100</span>
     </div>
-    <div class="mini-phone-bottom">Desde $ <strong>${money(p.priceARS)}</strong></div>
+    <div class="mini-phone-bottom">Desde <strong>${money(p.priceARS)}</strong></div>
   `;
   attachImgFallback(el.querySelector("img"), p);
   el.addEventListener("click", () => openDetail(p));
@@ -797,10 +847,15 @@ function initHome() {
 
   const four = document.getElementById("fourFeatured");
   four.innerHTML = "";
-  const featuredList = PHONES.filter(p => p.featured);
+  if (!PHONES_LIST.length) {
+    four.innerHTML = `<p style="color:var(--muted);grid-column:1/-1;">No se cargaron celulares desde <strong>phone.js</strong>. Verificá que el archivo exista con ese nombre y defina <code>PHONES</code>.</p>`;
+    return;
+  }
+
+  const featuredList = PHONES_LIST.filter(p => p.featured);
   const top4 = featuredList.length >= 4
     ? featuredList.slice(0, 4)
-    : [...PHONES].sort((a, b) => b.currentPerf - a.currentPerf).slice(0, 4);
+    : [...PHONES_LIST].sort((a, b) => b.currentPerf - a.currentPerf).slice(0, 4);
   top4.forEach(p => four.appendChild(renderPhoneCard(p)));
 }
 
@@ -814,7 +869,7 @@ liveSearch.addEventListener("input", () => {
     searchDropdown.classList.remove("open");
     return;
   }
-  const matches = PHONES.filter(p =>
+  const matches = PHONES_LIST.filter(p =>
     p.name.toLowerCase().includes(q) ||
     p.brand.toLowerCase().includes(q) ||
     p.subbrand.toLowerCase().includes(q)
@@ -830,7 +885,7 @@ liveSearch.addEventListener("input", () => {
 
   searchDropdown.querySelectorAll("[data-id]").forEach(row => {
     row.addEventListener("click", () => {
-      const found = PHONES.find(x => x.id === row.dataset.id);
+      const found = PHONES_LIST.find(x => x.id === row.dataset.id);
       searchDropdown.classList.remove("open");
       liveSearch.value = "";
       if (found) openDetail(found);
@@ -863,7 +918,7 @@ function renderFinder() {
 
   const grid = document.getElementById("finderGrid");
   grid.innerHTML = "";
-  let res = PHONES.filter(p => [...selectedFilters].every(tag => p.tags.includes(tag)));
+  let res = PHONES_LIST.filter(p => [...selectedFilters].every(tag => p.tags.includes(tag)));
   if (selectedFilters.has("barato")) {
     res.sort((a, b) => a.priceARS - b.priceARS);
   } else {
@@ -881,9 +936,21 @@ function openBrand(brand) {
   document.getElementById("brandHeading").textContent = brand;
   const grid = document.getElementById("brandGrid");
   grid.innerHTML = "";
-  const list = PHONES.filter(p => p.brand.toLowerCase() === brand.toLowerCase())
-    .sort((a, b) => b.currentPerf - a.currentPerf);
-  list.forEach(p => grid.appendChild(renderPhoneCard(p)));
+  const list = PHONES_LIST.filter(p => {
+    const b = brand.toLowerCase();
+    const pb = p.brand.toLowerCase();
+    if (b === "iphone") return pb === "iphone" || pb === "apple";
+    if (b === "nothing phone") return pb === "nothing" || pb === "nothing phone";
+    if (b === "google pixel") return pb === "google" || pb === "google pixel";
+    if (b === "vivo") return pb === "vivo" || pb === "iqoo";
+    return pb === b;
+  }).sort((a, b) => b.currentPerf - a.currentPerf);
+
+  if (!list.length) {
+    grid.innerHTML = `<p style="color:var(--muted);">No se encontraron equipos para ${brand}.</p>`;
+  } else {
+    list.forEach(p => grid.appendChild(renderPhoneCard(p)));
+  }
   go("view-brand");
 }
 
@@ -900,7 +967,7 @@ function openRanking(type) {
   }[type];
 
   document.getElementById("rankHeading").textContent = titles[type];
-  const sorted = [...PHONES].sort((a, b) => b[key] - a[key]);
+  const sorted = [...PHONES_LIST].sort((a, b) => b[key] - a[key]);
   const list = document.getElementById("rankList");
   list.innerHTML = "";
 
@@ -933,19 +1000,21 @@ const selB = document.getElementById("selB");
 function initCompare() {
   selA.innerHTML = "";
   selB.innerHTML = "";
-  PHONES.forEach(p => {
+  if (PHONES_LIST.length < 2) return;
+
+  PHONES_LIST.forEach(p => {
     selA.add(new Option(`${p.name} (${p.brand} · ${p.currentPerf}/100)`, p.id));
     selB.add(new Option(`${p.name} (${p.brand} · ${p.currentPerf}/100)`, p.id));
   });
-  selA.value = PHONES[0].id;
-  selB.value = PHONES[1].id;
+  selA.value = PHONES_LIST[0].id;
+  selB.value = PHONES_LIST[1].id;
   selA.addEventListener("change", drawCompare);
   selB.addEventListener("change", drawCompare);
 }
 
 function drawCompare() {
-  const a = PHONES.find(p => p.id === selA.value);
-  const b = PHONES.find(p => p.id === selB.value);
+  const a = PHONES_LIST.find(p => p.id === selA.value);
+  const b = PHONES_LIST.find(p => p.id === selB.value);
   if (!a || !b) return;
 
   const imgA = document.getElementById("imgA");
